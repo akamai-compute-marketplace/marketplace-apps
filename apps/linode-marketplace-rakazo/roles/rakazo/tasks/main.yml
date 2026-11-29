@@ -1,0 +1,65 @@
+---
+- name: Validate platform and SSH user
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.distribution == 'Ubuntu'
+      - ansible_facts.distribution_version == '24.04'
+      - rakazo_login is match('^[a-z_][a-z0-9_-]{0,30}$')
+      - rakazo_login not in ['root', 'ubuntu']
+    fail_msg: Use Ubuntu 24.04 and a new lowercase sudo username.
+
+- name: Check the SSH keys selected during deployment
+  ansible.builtin.stat:
+    path: /root/.ssh/authorized_keys
+  register: rakazo_root_keys
+
+- name: Require a public key for SSH access
+  ansible.builtin.assert:
+    that: rakazo_root_keys.stat.exists and rakazo_root_keys.stat.size > 0
+    fail_msg: Select an SSH public key when creating the instance.
+
+- name: Create the operator account
+  ansible.builtin.user:
+    name: "{{ rakazo_login }}"
+    shell: /bin/bash
+    password_lock: true
+
+- name: Look up the operator home directory
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ rakazo_login }}"
+
+- name: Create the operator SSH directory
+  ansible.builtin.file:
+    path: "{{ ansible_facts.getent_passwd[rakazo_login][4] }}/.ssh"
+    owner: "{{ rakazo_login }}"
+    mode: "0700"
+    state: directory
+
+- name: Install the selected keys for the operator
+  ansible.builtin.copy:
+    remote_src: true
+    src: /root/.ssh/authorized_keys
+    dest: "{{ ansible_facts.getent_passwd[rakazo_login][4] }}/.ssh/authorized_keys"
+    owner: "{{ rakazo_login }}"
+    mode: "0600"
+
+- name: Permit the key-authenticated operator to use sudo
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-rakazo-{{ rakazo_login }}"
+    content: "{{ rakazo_login }} ALL=(ALL) NOPASSWD: ALL\n"
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+
+- name: Allow SSH through the firewall
+  ansible.builtin.command: ufw allow OpenSSH
+  register: rakazo_ufw_ssh
+  changed_when: "'Rule added' in rakazo_ufw_ssh.stdout"
+
+- name: Enable the host firewall
+  ansible.builtin.command: ufw --force enable
+  register: rakazo_ufw_enable
+  changed_when: "'Firewall is active' in rakazo_ufw_enable.stdout"
+
+- name: Install the Rakazo stack
+  ansible.builtin.import_tasks: install.yml

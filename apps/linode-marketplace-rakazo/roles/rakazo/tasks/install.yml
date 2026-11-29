@@ -1,0 +1,54 @@
+---
+- name: Create the Rakazo installation directory
+  ansible.builtin.file:
+    path: /opt/rakazo
+    state: directory
+    mode: "0750"
+
+- name: Fetch Rakazo release files
+  ansible.builtin.get_url:
+    url: "https://raw.githubusercontent.com/elie222/rakazo/v0.16.0/infra/{{ item }}"
+    dest: "/opt/rakazo/{{ item | basename }}"
+    mode: "0644"
+  loop:
+    - compose/install-images.sh
+    - compose/docker-compose.images.yml
+    - compose/.env.images.example
+    - compose/restrict-computer-egress.sh
+    - cloud-init/setup-server.sh
+
+- name: Pin the app and computer images and require restricted egress
+  ansible.builtin.lineinfile:
+    path: /opt/rakazo/.env.images.example
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+  loop:
+    - regexp: '^RAKAZO_IMAGE_TAG='
+      line: 'RAKAZO_IMAGE_TAG=v0.16.0'
+    - regexp: '^RAKAZO_COMPUTER_IMAGE_TAG='
+      line: 'RAKAZO_COMPUTER_IMAGE_TAG=v0.16.0'
+    - regexp: '^(# )?SANDBOX_COMPUTER_EGRESS='
+      line: 'SANDBOX_COMPUTER_EGRESS=restricted'
+
+- name: Prepare Docker and generate per-instance secrets
+  ansible.builtin.command: bash install-images.sh --prepare-only --local
+  args:
+    chdir: /opt/rakazo
+    creates: /opt/rakazo/.env
+
+- name: Install the host egress rules before starting Rakazo
+  ansible.builtin.command: bash restrict-computer-egress.sh
+  args:
+    chdir: /opt/rakazo
+  changed_when: true
+
+- name: Start Rakazo from the pinned release
+  ansible.builtin.command: bash install-images.sh --local
+  args:
+    chdir: /opt/rakazo
+  changed_when: true
+
+- name: Check that Rakazo responds locally
+  ansible.builtin.uri:
+    url: http://127.0.0.1:5173/
+    status_code: 200

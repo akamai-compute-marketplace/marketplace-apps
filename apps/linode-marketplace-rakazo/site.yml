@@ -1,0 +1,9 @@
+---
+- name: Deploy Rakazo
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars:
+    rakazo_login: "{{ lookup('ansible.builtin.env', 'USER_NAME') }}"
+  roles:
+    - rakazo
