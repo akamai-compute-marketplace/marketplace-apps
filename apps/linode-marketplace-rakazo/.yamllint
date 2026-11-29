@@ -2,6 +2,9 @@
 extends: default
 
 rules:
+  braces:
+    max-spaces-inside: 1
+  comments-indentation: disable
   comments:
     min-spaces-from-content: 1
   line-length: disable
