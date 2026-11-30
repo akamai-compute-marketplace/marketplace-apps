@@ -6,7 +6,7 @@ A Quick Deploy App refers to an application (single service on a single node) or
 
 ## Quick Deploy App Development Guidelines
 
-A Quick Deploy App consists of three major components: a Stackscript, Ansible playbooks, and Git repository to clone from.
+A Quick Deploy App consists of three major components: a StackScript, Ansible playbooks, and Git repository to clone from.
 
 ### Stackscript
 
