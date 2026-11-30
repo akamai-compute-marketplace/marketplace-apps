@@ -19,7 +19,7 @@ A Marketplace App leverages the Linode API and Ansible to deploy and configure a
 All Bash files, including the deployment Stackscript for each Quick Deploy App is kept in the `deployment_scripts` directory. Deployment Stackscripts should adhere to the following conventions.
 
 - The StackScript must implement the [Linux trap command](https://man7.org/linux/man-pages/man1/trap.1p.html) for error handling.
-- The primary purposes of the Stackscript is to assign global variables, create a working directory and Python venv before cloning the correct Marketplace App repo.
+- The primary purposes of the StackScript is to assign global variables, create a working directory and Python venv before cloning the correct Quick Deploy App repo.
   - Installations and configurations that are not necessary for supporting the Ansible environment (i.e. Python or Git dependencies) should be performed with Ansible playbooks, and not included in the Stackscript. The StackScript should be as slim as possible, letting Ansible do most of the heavy lifting.
   - All working directories should be cleaned up on successful completion of the Stackscript.
   - A public deployment script must conform to the [Stackscript requirements](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/) and we strongly suggest including a limited number of [UDF variables](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/#user-defined-fields-udfs).
