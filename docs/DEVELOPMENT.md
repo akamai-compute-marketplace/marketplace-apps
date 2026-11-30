@@ -27,7 +27,7 @@ All Bash files, including the deployment Stackscript for each Quick Deploy App i
 ## Ansible Playbooks 
 
 - All Ansible playbooks should generally adhere to the [sample directory layout](https://docs.ansible.com/ansible/latest/user_guide/sample_setup.html#sample-ansible-setup) and best practices/recommendations from the latest Ansible [User Guide](https://docs.ansible.com/ansible/latest/user_guide/index.html).
-  - All Ansible playbooks for Marketplace applications should include common [`.ansible-lint`](../apps/linode-marketplace-wordpress/.ansible-lint), [`.yamllint`](../apps/linode-marketplace-wordpress/.yamllint), [`ansible.cfg`](../apps/linode-marketplace-wordpress/ansible.cfg) and [`.gitignore`](../.gitignore) files.
+  - All Ansible playbooks for Quick Deploy applications should include common [`.ansible-lint`](../apps/linode-marketplace-wordpress/.ansible-lint), [`.yamllint`](../apps/linode-marketplace-wordpress/.yamllint), [`ansible.cfg`](../apps/linode-marketplace-wordpress/ansible.cfg) and [`.gitignore`](../.gitignore) files.
   - All Ansible playbooks should use Ansible Vault for initial secrets management. Generated credentials should be provided to the end-user in a standard `.credentials` file located in the sudo user’s home directory. 
   - Whenever possible Jinja should be leveraged to populate a consistent variable naming convention during [node provisioning](../apps/linode-marketplace-wordpress/provision.yml).
   - It is recommended to import service specific tasks as modular `.yml` files under the application’s `main.yml`. 
