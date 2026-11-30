@@ -9,7 +9,10 @@ A Marketplace App leverages the Linode API and Ansible to deploy and configure a
   - All Marketplace applications should use fully maintained packages and pinned to the latest stable package per application/service. 
   - All Marketplace applications should include Linux server best practices such as a sudo-user, SSH hardening and basic firewall configurations. 
   - All Marketplace applications should adhere to the best practices for the deployed service, and include security such as SSL whenever possible. 
-  - All Marketplace service installations should be minimal, providing no more than dependencies and removing deployment artifacts. 
+- All Quick Deploy applications should use fully maintained packages and pinned to the latest stable package per application/service. 
+- All Quick Deploy applications should include Linux server best practices such as a sudo-user, SSH hardening and basic firewall configurations. 
+- All Quick Deploy applications should adhere to the best practices for the deployed service, and include security such as SSL whenever possible. 
+- All Quick Deploy service installations should be minimal, providing no more than dependencies and removing deployment artifacts. 
 
 ## Deployment Scripts
 
