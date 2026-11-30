@@ -33,7 +33,7 @@ The Community plan is free with no time limit. Pro and Agency plans are sold on 
 
 ### Create your admin account
 
-The deployment takes about 10 minutes. The panel then runs at `https://<domain>`: the domain you provided, or the Linode's default rDNS name (`<ip>.ip.linodeusercontent.com`). It has no admin account yet. The one-time link that creates it is in the credentials file:
+The deployment takes about 15 minutes; it has finished when the Lish console (or `/var/log/stackscript.log`) ends with `Installation Complete`. The panel then runs at `https://<domain>`: the domain you provided, or the Linode's default rDNS name (`<ip>.ip.linodeusercontent.com`). It has no admin account yet. The one-time link that creates it is in the credentials file (log in as root with the root password you chose, or as the sudo user with an SSH key: the sudo user's password is in that same file):
 
 ```
 sudo cat /home/<user>/.credentials
@@ -71,6 +71,8 @@ Updates are installed from the panel under **System → Panel update**. Each rel
 
 - The panel manages nginx, PHP-FPM, MariaDB and certificates on this Linode, so install it on a fresh Linode and manage hosted sites through the panel.
 - The panel itself runs as root. Disabling root access over SSH does not affect it.
+- Fail2Ban blocks an IP address for 10 minutes after repeated failed SSH logins; use the Lish console meanwhile.
+- New accounts have outbound SMTP restricted. Telegram, Slack and Discord alerts work straight away; e-mail notifications need the restriction lifted through a support ticket.
 
 ## Use our API
 
