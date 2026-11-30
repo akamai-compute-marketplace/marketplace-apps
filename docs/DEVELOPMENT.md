@@ -22,7 +22,7 @@ All Bash files, including the deployment Stackscript for each Quick Deploy App i
 - The primary purposes of the StackScript is to assign global variables, create a working directory and Python venv before cloning the correct Quick Deploy App repo.
   - Installations and configurations that are not necessary for supporting the Ansible environment (i.e. Python or Git dependencies) should be performed with Ansible playbooks, and not included in the StackScript. The StackScript should be as slim as possible, letting Ansible do most of the heavy lifting.
   - All working directories should be cleaned up on successful completion of the StackScript.
-  - A public deployment script must conform to the [Stackscript requirements](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/) and we strongly suggest including a limited number of [UDF variables](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/#user-defined-fields-udfs).
+  - A public deployment script must conform to the [StackScript requirements](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/) and we strongly suggest including a limited number of [UDF variables](https://www.linode.com/docs/guides/writing-scripts-for-use-with-linode-stackscripts-a-tutorial/#user-defined-fields-udfs).
 
 ## Ansible Playbooks 
 
