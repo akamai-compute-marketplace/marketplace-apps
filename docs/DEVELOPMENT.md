@@ -32,7 +32,7 @@ All Bash files, including the deployment Stackscript for each Quick Deploy App i
   - Whenever possible Jinja should be leveraged to populate a consistent variable naming convention during [node provisioning](../apps/linode-marketplace-wordpress/provision.yml).
   - It is recommended to import service specific tasks as modular `.yml` files under the application’s `main.yml`. 
 
-Marketplace App playbooks should align with the following sample directory trees. There may be certain applications that require deviation from this structure, but they should follow as close as possible. To use a custom FQDN see [Configure your Linode for Reverse DNS](https://www.linode.com/docs/guides/configure-your-linode-for-reverse-dns/).
+Quick Deploy App playbooks should align with the following sample directory trees. There may be certain applications that require deviation from this structure, but they should follow as close as possible. To use a custom FQDN see [Configure your Linode for Reverse DNS](https://www.linode.com/docs/guides/configure-your-linode-for-reverse-dns/).
 
 ```
 linode-marketplace-$APP/
