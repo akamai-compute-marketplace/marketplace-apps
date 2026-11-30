@@ -10,7 +10,7 @@ A Quick Deploy App consists of three major components: a StackScript, Ansible pl
 
 ### StackScript
 
-A [Stackscript](https://techdocs.akamai.com/cloud-computing/docs/write-a-custom-script-for-use-with-stackscripts) is a Bash script adhering to industry best practices that is stored on Linode hosts and is accessible to all customers.
+A [StackScript](https://techdocs.akamai.com/cloud-computing/docs/write-a-custom-script-for-use-with-stackscripts) is a Bash script adhering to industry best practices that is stored on Linode hosts and is accessible to all customers.
 
 ### Ansible Playbook
 
