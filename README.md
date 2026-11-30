@@ -4,7 +4,7 @@ Quick Deploy Apps are designed to make it easier for developers and companies to
 
 A Quick Deploy App refers to an application (single service on a single node) or a cluster (multi-node clustered service such as Galera). A combination of StackScripts and Ansible playbooks give the Marketplace a one-click installation and delivery mechanism for deployments. The end user is billed just for the underlying cloud resources (compute instances, storage volumes, etc) in addition to any applicable BYOLs.
 
-## Quick Deploy App Development Guidelines.
+## Quick Deploy App Development Guidelines
 
 A Quick Deploy App consists of three major components: a Stackscript, Ansible playbooks, and Git repository to clone from.
 
