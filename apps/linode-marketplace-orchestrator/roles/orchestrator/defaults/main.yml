@@ -1,0 +1,9 @@
+---
+# The official installer: it downloads the release package from orch.digital
+# and installs only if its SHA-256 checksum and Ed25519 signature verify.
+orchestrator_installer_url: https://orch.digital/install
+# A release number (e.g. 1.0.12) or latest.
+orchestrator_version: latest
+# Also read by the post role (credentials file and login message).
+orchestrator_env_file: /opt/orchestrator/apps/api/.env
+orchestrator_install_log: /var/log/orchestrator-install.log

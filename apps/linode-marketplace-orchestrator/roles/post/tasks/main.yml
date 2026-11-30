@@ -1,0 +1,44 @@
+---
+# Install Addons if requested
+- name: Installing the requested add-ons
+  import_role:
+    name: addons
+  when: add_ons != ['none']
+
+# The panel's address (https, or http if the certificate could not be issued
+# yet) and its one-time setup token, from the .env the installer wrote.
+- name: Reading the panel settings
+  slurp:
+    src: "{{ orchestrator_env_file }}"
+  register: orchestrator_env
+  no_log: true
+
+- name: Setting the panel address and the setup link
+  set_fact:
+    orchestrator_url: "{{ orchestrator_env.content | b64decode | regex_search('(?m)^CORS_ORIGIN=\"?([^\",\\s]+)', '\\1') | first }}"
+    orchestrator_setup_token: "{{ orchestrator_env.content | b64decode | regex_search('(?m)^SETUP_TOKEN=\"?([0-9a-fA-F]+)', '\\1') | first }}"
+  no_log: true
+
+- name: Writing the login message
+  template:
+    src: templates/motd.j2
+    dest: /etc/motd
+    mode: '0644'
+
+- name: Saving the login credentials
+  copy:
+    dest: '/home/{{ username }}/.credentials'
+    mode: '0600'
+    owner: '{{ username }}'
+    group: '{{ username }}'
+    content: |
+      Sudo Username: {{ username }}
+      Sudo Password: {{ password }}
+
+      Orchestrator panel: {{ orchestrator_url }}
+      Create your admin account (this link works once):
+      {{ orchestrator_url }}/setup?token={{ orchestrator_setup_token }}
+
+      Install log: {{ orchestrator_install_log }}
+      Panel logs:  sudo journalctl -u orchestrator-api -f
+  no_log: true

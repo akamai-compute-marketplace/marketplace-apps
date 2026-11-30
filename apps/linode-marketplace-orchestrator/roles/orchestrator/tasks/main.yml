@@ -1,0 +1,49 @@
+---
+- name: Downloading the Orchestrator installer
+  get_url:
+    url: "{{ orchestrator_installer_url }}"
+    dest: /root/orchestrator-install.sh
+    mode: '0700'
+
+# The installer sets up nginx, PHP, MariaDB, Redis, Node.js and the panel, gives
+# the panel its domain and a Let's Encrypt certificate, and allows 22/80/443 in
+# ufw. Its own log is /var/log/orchestrator-install.log (no secrets in it).
+- name: Installing Orchestrator
+  block:
+    - name: Running the Orchestrator installer
+      command:
+        cmd: >-
+          bash /root/orchestrator-install.sh --yes
+          --domain {{ _domain }}
+          --email {{ soa_email_address }}
+          --version {{ orchestrator_version }}
+          --channel akamai
+        creates: /var/lib/orchestrator/.install-complete
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+        NEEDRESTART_MODE: a
+      # Its summary prints the one-time admin setup link: keep it out of
+      # /var/log/stackscript.log and the console. The post role puts it in
+      # the credentials file instead.
+      no_log: true
+
+  rescue:
+    - name: Reading the end of the Orchestrator install log
+      command: tail -n 60 {{ orchestrator_install_log }}
+      register: orchestrator_log_tail
+      changed_when: false
+      failed_when: false
+
+    - name: Showing the end of the Orchestrator install log
+      debug:
+        var: orchestrator_log_tail.stdout_lines
+
+    - name: Stopping the deployment
+      fail:
+        msg: "The Orchestrator installer failed. Full log: {{ orchestrator_install_log }}"
+
+  always:
+    - name: Removing the installer
+      file:
+        path: /root/orchestrator-install.sh
+        state: absent
