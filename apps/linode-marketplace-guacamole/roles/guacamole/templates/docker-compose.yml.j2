@@ -9,6 +9,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "{{ postgres_user_name }}", "-d", "{{ postgres_db_name }}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
     networks:
       - "{{ guacamole_network_name }}"
     restart: unless-stopped
@@ -24,8 +29,10 @@ services:
     image: "guacamole/guacamole:{{ guacamole_version }}"
     container_name: guac_app
     depends_on:
-      - guacd
-      - postgres
+      guacd:
+        condition: service_started
+      postgres:
+        condition: service_healthy
     environment:
       GUACD_HOSTNAME: guacd
       POSTGRES_DATABASE: "{{ postgres_db_name }}"
