@@ -37,4 +37,4 @@ git commit -m "chore: bump linode_helpers to vX.Y.Z"
 
 More detailed information on the available helper functions and variables can be found in the [`linode_helpers` documentation](https://github.com/akamai-compute-marketplace/linode_helpers/blob/main/docs/README.md). See the submodule's [development guide](https://github.com/akamai-compute-marketplace/linode_helpers/blob/main/docs/CONTRIBUTING.md) for release and update conventions.
 
-For more information on roles please refer to the [Ansible documentation](https://docs.ansible.com/ansible/latest/user_guide/playbooks_reuse_roles.html#using-roles-at-the-play-level).
+For more information on roles please refer to the [Ansible documentation](https://docs.ansible.com/projects/ansible/latest/).
