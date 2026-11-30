@@ -8,7 +8,7 @@ A Quick Deploy App refers to an application (single service on a single node) or
 
 A Quick Deploy App consists of three major components: a StackScript, Ansible playbooks, and Git repository to clone from.
 
-### Stackscript
+### StackScript
 
 A [Stackscript](https://techdocs.akamai.com/cloud-computing/docs/write-a-custom-script-for-use-with-stackscripts) is a Bash script adhering to industry best practices that is stored on Linode hosts and is accessible to all customers.
 
