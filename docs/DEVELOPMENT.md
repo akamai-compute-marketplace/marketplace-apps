@@ -2,7 +2,7 @@
 
 A Marketplace App leverages the Linode API and Ansible to deploy and configure a single node service. The end-user’s Linode API token must be scoped with appropriate permissions to add and remove the necessary platform resources, such as compute, DNS, storage, etc. In additon, please adhere to the following guidelines for Marketplace apps:
 
-  - We recommend Marketplace applications use Ubuntu 24.04 LTS images when possible. 
+  - We recommend Quick Deploy applications use Ubuntu 24.04 LTS images when possible. 
   - The deployment of the service should be “hands-off,” requiring no command-line intervention from the user before reaching its initial state. The end user should provide all necessary details via User Defined Variables (UDF) defined in the StackScript, so that Ansible can fully automate the deployment.
   - There is not currently password validation for StackSctript UDFs, therefore, whenever possible credentials should be generated in the [provision.yml](../apps/linode-marketplace-beef/provision.yml) and provided to the end-user via the credentials file generated in the [post role](../apps/linode-marketplace-beef/roles/post/tasks/main.yml) .
   - At no time should billable services that will not be used in the final deployment be present on the customer’s account.
