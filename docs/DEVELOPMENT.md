@@ -16,7 +16,7 @@ A Marketplace App leverages the Linode API and Ansible to deploy and configure a
 
 ## Deployment Scripts
 
-All Bash files, including the deployment Stackscript for each Marketplace App is kept in the `deployment_scripts` directory. Deployment Stackscripts should adhere to the following conventions.
+All Bash files, including the deployment Stackscript for each Quick Deploy App is kept in the `deployment_scripts` directory. Deployment Stackscripts should adhere to the following conventions.
 
 - The StackScript must implement the [Linux trap command](https://man7.org/linux/man-pages/man1/trap.1p.html) for error handling.
 - The primary purposes of the Stackscript is to assign global variables, create a working directory and Python venv before cloning the correct Marketplace App repo.
