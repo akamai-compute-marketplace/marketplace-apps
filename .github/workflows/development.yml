@@ -69,12 +69,26 @@ jobs:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           TARGET: ${{ github.event.pull_request.base.ref || 'main'}}
         run: bash .github/scripts/get-updated-apps.sh
-  static-code-analysis-shellcheck:
-    name: Static code analysis - shellcheck
+  submodule-pointer-check:
+    name: Submodule pointer check
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    needs: get-updated-apps
+    needs: approve-workflow-job
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+      - name: Check linode_helpers pointer
+        run: python3 .github/scripts/static-code-submodule-check.py
+  static-code-analysis-shellcheck:
+    name: shellcheck
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs: [get-updated-apps, submodule-pointer-check]
     if: needs.get-updated-apps.outputs.configs != '[]'
     steps:
       - name: Check out repository
@@ -86,11 +100,11 @@ jobs:
       - name: Run ShellCheck
         run: bash .github/scripts/static-code-shellcheck.sh
   static-code-analysis-yamllint:
-    name: Static code analysis - yamllint
+    name: yamllint
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    needs: get-updated-apps
+    needs: [get-updated-apps, submodule-pointer-check]
     if: needs.get-updated-apps.outputs.configs != '[]'
     steps:
       - name: Check out repository
@@ -102,11 +116,11 @@ jobs:
       - name: Run yamllint
         run: bash .github/scripts/static-code-yamllint.sh
   static-code-analysis-ansbible-lint:
-    name: Static code analysis - ansible-lint
+    name: ansible-lint
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    needs: get-updated-apps
+    needs: [get-updated-apps, submodule-pointer-check]
     if: needs.get-updated-apps.outputs.configs != '[]'
     steps:
       - name: Check out repository
@@ -120,7 +134,7 @@ jobs:
           CONFIGS: ${{ needs.get-updated-apps.outputs.configs }}
         run: bash .github/scripts/static-code-ansible-lint.sh
   deployment-job:
-    name: App deployment and testing
+    name: Deployment
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -130,6 +144,7 @@ jobs:
       - static-code-analysis-shellcheck
       - static-code-analysis-yamllint
       - static-code-analysis-ansbible-lint
+      - submodule-pointer-check
     strategy:
       fail-fast: false
       matrix:
