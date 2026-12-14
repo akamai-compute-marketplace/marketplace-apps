@@ -94,6 +94,7 @@ All supporting scripts live in `.github/scripts/`:
 | `static-code-shellcheck.sh`          | Runs ShellCheck across the repository                                              |
 | `static-code-yamllint.sh`            | Runs yamllint across the repository                                                |
 | `static-code-ansible-lint.sh`        | Runs ansible-lint across the repository                                            |
+| `static-code-submodule-check.py`     | Fails if `apps/linode_helpers` doesn't point to the latest `linode_helpers` commit |
 | `python-deps-check.py`               | Queries PyPI and records available Python package updates                          |
 | `ansible-deps-check.py`              | Queries Ansible Galaxy v3 API and records Ansible collection updates               |
 | `generate-pr-body.py`                | Parses dependency update reports to generate a unified Markdown PR body            |
