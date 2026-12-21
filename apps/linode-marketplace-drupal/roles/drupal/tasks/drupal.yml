@@ -70,7 +70,7 @@
 - name: Install Drupal using Composer
   composer:
     command: create-project
-    arguments: "drupal/recommended-project /var/www/{{ _domain }} --no-interaction"
+    arguments: "drupal/recommended-project:^11 /var/www/{{ _domain }} --no-interaction"
     working_dir: /var/www
   become: true
   become_user: www-data

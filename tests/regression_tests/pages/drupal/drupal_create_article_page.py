@@ -14,3 +14,9 @@ class DrupalCreateArticlePage(BasePage):
         self.title_input.fill(title)
         self.body_input.fill(body)
         self.save_button.click()
+
+    def article_heading(self, title: str):
+        return self.page.get_by_role("heading", name=title, level=1)
+
+    def article_body(self, body: str):
+        return self.page.get_by_text(body)

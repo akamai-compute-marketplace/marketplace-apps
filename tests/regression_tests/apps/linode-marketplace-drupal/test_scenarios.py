@@ -41,10 +41,8 @@ def test_drupal_create_article(context, base_url, app_credentials):
     create_article_page.navigate(f"{base_url}/node/add/article")
     create_article_page.create_article(article_title, article_body)
 
-    home_page = DrupalHomePage(context, article_title=article_title, article_body=article_body)
-    home_page.navigate(base_url)
-    expect(home_page.article_heading, "Failed to create a new article.").to_be_visible()
-    expect(home_page.article_body, "Article body is not displayed on the home page.").to_be_visible()
+    expect(create_article_page.article_heading(article_title), "Failed to create a new article.").to_be_visible()
+    expect(create_article_page.article_body(article_body), "Article body is not displayed.").to_be_visible()
 
 
 def test_drupal_tech_docs(context, techdocs_url):
