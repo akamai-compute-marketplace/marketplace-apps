@@ -5,12 +5,13 @@ Credentials File: /home/{{ username }}/.credentials
 Documentation: https://techdocs.akamai.com/quick-deploy-apps/docs/nemoclaw
 *********************************************************
 
-# After Nemoclaw onboarding is completed:
-Dashboard access steps (from your local machine):
-`ssh -L 18789:127.0.0.1:18789 root@{{ _domain }}`
-`sudo -i -u nemoclaw nemoclaw <sandbox-name> dashboard-url`
-     
-Note: `sudo -i -u nemoclaw nemoclaw <sandbox-name> dashboard-url` will show a Dashboard URL, but this
-deployment expects SSH tunneling for browser access.
+# After NemoClaw onboarding is completed (OpenClaw harness):
+Dashboard access steps:
+1. From your local machine: `ssh -L 18789:127.0.0.1:18789 root@{{ _domain }}`
+2. On this server, forward the sandbox dashboard (leave it running):
+   `sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw osh -- forward service <sandbox-name> --target-port 18789 --local 127.0.0.1:18789'`
+3. Open the sign-in URL that onboarding printed (http://127.0.0.1:18789/#token=...).
+
+Deployment files live in /home/nemoclaw/deployment (deployment.yaml and .nemoclaw state).
 
 To delete this message of the day: rm /etc/motd

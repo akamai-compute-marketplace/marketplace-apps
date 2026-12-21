@@ -1,14 +1,13 @@
 # Akamai NemoClaw Quick Deploy App
 
-NemoClaw is an open-source CLI orchestrator from NVIDIA that runs the OpenClaw AI agent inside a Docker sandbox and proxies its network access through a companion process called OpenShell. It is not a typical web app: it is configured through a guided CLI wizard (`nemoclaw onboard`) that picks an inference provider, collects credentials, and starts the sandboxed dashboard.
+NemoClaw (Agent Configs) is an open-source CLI from NVIDIA that deploys AI agent harnesses (OpenClaw, Hermes, Pi) into OpenShell sandboxes from a declarative YAML document. It is not a typical web app: it is configured through a guided CLI wizard (`nemoclaw onboard`) that picks a harness and an inference provider, saves the deployment YAML, and then plans and applies it.
 
 ## Software Included
 
 | Software | Version | Description |
 | :--- | :--- | :--- |
-| NemoClaw | `v0.0.79` (pinned git tag LKG) | CLI/sandbox orchestrator, built from source |
+| NemoClaw | `latest` release | CLI with bundled OpenShell, installed from the GitHub release bundle (checksum-verified) |
 | Docker | `latest` | Container Management tool |
-| Node.js | `22.x` | JavaScript runtime NemoClaw is built/run with |
 
 **Supported Distributions:**
 - Ubuntu 24.04 LTS
@@ -30,14 +29,17 @@ NemoClaw is an open-source CLI orchestrator from NVIDIA that runs the OpenClaw A
 
 When the NemoClaw Quick Deploy App has finished installing, you will need to log into your server to perform the onboarding. The onboarding script will kick off only when you log in as the `root` user. Here are some notes about the deployment:
 
-- NemoClaw runs as a limited user on the instance called `nemoclaw`. The `nemoclaw` user has
-  limited scope defined in `/etc/sudoers.d/nemoclaw` and is a member of the `docker` group.
+- NemoClaw runs as a limited user on the instance called `nemoclaw`, a member of the `docker`
+  group. It has no sudo rights.
+- The release bundle is installed under `/opt/nemoclaw/<release-tag>` and `nemoclaw` is linked to
+  `/usr/local/bin/nemoclaw`. Keep the bundle directory in place: deployments rely on it.
+- The deployment YAML (`deployment.yaml`) and its state (`.nemoclaw/`) live in
+  `/home/nemoclaw/deployment`. Run lifecycle commands from that directory.
 - A sudo user is created on the instance for system administrative purposes.
 - The onboarding script is located in `/etc/profile.d/nemoclaw_onboarding.sh`. Once onboarding is
   complete, the script automatically removes itself so it won't prompt again on next login.
-- NemoClaw's OpenShell gateway runs as a `systemd --user` service (`openshell-gateway.service`)
-  under the `nemoclaw` user, pre-installed by this playbook so `nemoclaw onboard` can supervise it
-  with automatic restarts.
+- The OpenShell gateway runs as a Docker container managed by NemoClaw and listens only on
+  loopback.
 
 ## NemoClaw Onboarding
 
@@ -50,32 +52,43 @@ If you're logging into the server with the sudo user:
 1. Grab the sudo password from `/home/admin/.credentials`.
 2. Become `root` by running `sudo su -`. When prompted for the sudo password, paste it from the
   `/home/admin/.credentials` file.
-3. Answer the onboarding prompt (`y`) to run `nemoclaw onboard` as the `nemoclaw` user. You will be
-   asked to choose an inference provider (a cloud API such as NVIDIA Build/Endpoints, OpenAI,
-   Anthropic, OpenRouter, Gemini, or a self-hosted OpenAI-compatible server) and supply its
-   credential — this cannot be pre-generated at deploy time.
+3. Answer the onboarding prompt (`y`) to run `nemoclaw onboard --output deployment.yaml` as the
+   `nemoclaw` user in `/home/nemoclaw/deployment`. You will be asked to choose an agent harness,
+   a deployment name and an inference provider and model, and to supply the provider credential
+   (for example `NVIDIA_API_KEY`). This cannot be pre-generated at deploy time.
+4. Onboarding saves `deployment.yaml`, and the script then runs `nemoclaw apply deployment.yaml`.
+   Apply pulls the agent image, starts the gateway and sandbox, and asks for the provider API key
+   with hidden input. When it finishes, it prints the commands to reach the agent, including the
+   dashboard sign-in URL.
+
+If onboarding saved `deployment.yaml` but `apply` did not finish, the next root login applies the
+saved file instead of starting a new wizard. To do it by hand:
+
+```bash
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw apply deployment.yaml'
+```
 
 ## Accessing the NemoClaw Dashboard
 
 This deployment uses SSH tunneling for dashboard access. The dashboard is not exposed on a public
 HTTP(S) endpoint.
 
-Dashboard access steps (from your local machine):
+The OpenClaw dashboard is reached through an OpenShell port forward, then an SSH tunnel.
 
-```bash
-ssh -L 18789:127.0.0.1:18789 root@{{ _domain }}
-sudo -i -u nemoclaw nemoclaw <sandbox-name> dashboard-url
-```
+1. From your local machine, open the tunnel:
 
-Then visit `http://127.0.0.1:18789` locally.
+   ```bash
+   ssh -L 18789:127.0.0.1:18789 root@<your-linode-domain>
+   ```
 
-Note: `sudo -i -u nemoclaw nemoclaw <sandbox-name> dashboard-url` will show a Dashboard URL similar to the one below:
+2. In that session, forward the sandbox dashboard to the server's loopback and leave it running:
 
-```bash
-Dashboard URL:
-http://127.0.0.1:18789/#token=DbsMSK8L7eyavy2FVR4A1z6YORErn8V9jjWzP4HWL0A
-Treat this URL like a password -- do not log, share, or commit it.
-```
+   ```bash
+   sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw osh -- forward service <sandbox-name> --target-port 18789 --local 127.0.0.1:18789'
+   ```
+
+3. Open the sign-in URL that onboarding printed, `http://127.0.0.1:18789/#token=<token>`. Treat
+   the token like a password.
 
 ## Technical Deep Dive: Running Tasks in the Sandbox
 
@@ -97,7 +110,7 @@ The OpenClaw agent does not run directly on the host OS. NemoClaw isolates agent
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
-- Host responsibilities: runs `openshell-gateway`, NemoClaw CLI, and Docker runtime.
+- Host responsibilities: runs the NemoClaw CLI, the Docker runtime, and the OpenShell gateway container.
 - Sandbox responsibilities: runs the agent and task execution context.
 - Isolation behavior: destructive sandbox commands impact the container workspace, not the host root filesystem.
 
@@ -106,14 +119,11 @@ The OpenClaw agent does not run directly on the host OS. NemoClaw isolates agent
 Files generated by the agent are written inside the sandbox workspace.
 
 - Optional: during onboarding, configure workspace paths if you want persistent host data integration.
-- Direct inspection: you can inspect sandbox files from host CLI.
+- Direct inspection: open a shell in a sandbox through OpenShell.
 
 ```bash
-# List running sandbox containers
-docker ps | grep nemoclaw
-
-# Open a shell in the running sandbox container
-docker exec -it <container_id_or_name> /bin/bash
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw osh -- sandbox list'
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw osh -- sandbox exec -n <sandbox-name> -- /bin/sh'
 ```
 
 ### 3. Configuring Agent Network Egress (OpenShell Policy)
@@ -123,7 +133,8 @@ OpenShell acts as the network policy broker for sandbox traffic.
 - Sandbox egress is mediated through OpenShell.
 - Default posture is restrictive.
 
-If needed, adjust OpenShell policy/config under the `nemoclaw` user configuration (commonly under `/home/nemoclaw/.config/openshell/`).
+Network access is declared in `/home/nemoclaw/deployment/deployment.yaml`. After editing it, run
+`nemoclaw plan deployment.yaml` and `nemoclaw apply deployment.yaml` from that directory.
 
 ### 4. Selecting and Benchmarking Models
 
@@ -141,14 +152,19 @@ If you cannot solve the task within 10 steps, stop and output a concise report o
 
 ### 5. Cleaning Up and Resetting Sandboxes
 
-Periodic sandbox resets help clear stale state and temporary package drift.
+Periodic resets help clear stale state and temporary package drift. To tear the deployment down
+and recreate it from the saved YAML, first preview what will be removed:
 
 ```bash
-sudo -i -u nemoclaw nemoclaw <sandbox-name> destroy
-sudo -i -u nemoclaw nemoclaw <sandbox-name> create
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw plan --destroy'
 ```
 
-This recreates the sandbox runtime environment while preserving your external provider/account setup flow.
+`destroy` does not prompt, so run it only after you've reviewed the preview, then re-apply:
+
+```bash
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw destroy'
+sudo -i -u nemoclaw bash -c 'cd ~/deployment && nemoclaw apply deployment.yaml'
+```
 
 ## Resources
 
