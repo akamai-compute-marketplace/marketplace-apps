@@ -6,4 +6,4 @@ class OpenLitespeedWordpressSitePage(BasePage):
     def __init__(self, page: Page):
         super().__init__(page)
 
-        self.heading = self.page.get_by_role("heading", name="Blog", level=1)
+        self.heading = self.page.get_by_role("heading", name="Hello world!")
