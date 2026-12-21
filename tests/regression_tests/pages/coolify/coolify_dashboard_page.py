@@ -8,7 +8,7 @@ class CoolifyDashboardPage(BasePage):
 
         self.projects_nav_link = self.page.get_by_role("navigation").get_by_role("link", name="Projects", exact=True)
         self.new_project_button = self.page.get_by_role("button", name="New project", exact=True)
-        self.project_name_input = self.page.get_by_role("textbox", name="Your project name", exact=True)
+        self.project_name_input = self.page.get_by_placeholder("Your project name", exact=True)
         self.create_project_button = self.page.get_by_role("button", name="Create project", exact=True)
 
     def create_project(self, name: str):
