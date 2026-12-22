@@ -38,7 +38,7 @@ def test_openlitespeed_wordpress_site_page(context, base_url):
     site_page = OpenLitespeedWordpressSitePage(context)
     site_page.navigate(base_url)
     expect(context, "WordPress site did not load.").to_have_title("My WP Site")
-    expect(site_page.heading, "Blog page did not render on the site homepage.").to_be_visible()
+    expect(site_page.heading, "Default post did not render on the site homepage.").to_be_visible()
 
 
 def test_openlitespeed_wordpress_tech_docs(context, techdocs_url):

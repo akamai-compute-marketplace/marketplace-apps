@@ -9,7 +9,7 @@ class CriblLoginPage(BasePage):
         self.password_input = page.locator("#password")
         self.login_button = page.locator("button[type='submit']")
         self.ai_data_notice_continue_button = page.get_by_role(
-            "dialog", name="Cribl AI will use your Organization’s data"
+            "dialog", name="Cribl will use your Organization’s data"
         ).get_by_role("button", name="Continue")
 
     def login(self, username: str, password: str):

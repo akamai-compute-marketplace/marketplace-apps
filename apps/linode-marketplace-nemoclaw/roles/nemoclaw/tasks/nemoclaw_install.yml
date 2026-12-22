@@ -1,0 +1,58 @@
+---
+- name: Look up the latest NemoClaw release
+  uri:
+    url: "{{ nemoclaw_releases_api }}/latest"
+    headers:
+      Accept: application/vnd.github+json
+    return_content: true
+  register: nemoclaw_latest_release
+
+- name: Set NemoClaw release facts
+  set_fact:
+    nemoclaw_version: "{{ nemoclaw_latest_release.json.tag_name }}"
+    nemoclaw_platform: "{{ 'linux_arm64' if ansible_facts['architecture'] == 'aarch64' else 'linux_amd64' }}"
+
+- name: Set NemoClaw bundle paths
+  set_fact:
+    nemoclaw_archive: "nemoclaw-{{ nemoclaw_version }}-{{ nemoclaw_platform }}.tar.gz"
+    nemoclaw_release_url: "{{ nemoclaw_releases_download }}/{{ nemoclaw_version }}"
+    nemoclaw_bundle_dir: "{{ nemoclaw_install_root }}/{{ nemoclaw_version }}"
+
+- name: Download the NemoClaw bundle (verified against the release SHA256SUMS)
+  get_url:
+    url: "{{ nemoclaw_release_url }}/{{ nemoclaw_archive }}"
+    dest: "/tmp/{{ nemoclaw_archive }}"
+    checksum: "sha256:{{ nemoclaw_release_url }}/SHA256SUMS"
+    mode: '0644'
+
+- name: Create the NemoClaw bundle directory
+  file:
+    path: "{{ nemoclaw_bundle_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Extract the NemoClaw bundle
+  unarchive:
+    src: "/tmp/{{ nemoclaw_archive }}"
+    dest: "{{ nemoclaw_bundle_dir }}"
+    remote_src: true
+    creates: "{{ nemoclaw_bundle_dir }}/dist/{{ nemoclaw_platform }}/bin/nemoclaw"
+
+- name: Remove the downloaded NemoClaw archive
+  file:
+    path: "/tmp/{{ nemoclaw_archive }}"
+    state: absent
+
+- name: Symlink the NemoClaw CLI onto PATH
+  file:
+    src: "{{ nemoclaw_bundle_dir }}/dist/{{ nemoclaw_platform }}/bin/nemoclaw"
+    dest: /usr/local/bin/nemoclaw
+    state: link
+
+- name: Verify NemoClaw CLI version
+  command: /usr/local/bin/nemoclaw --version
+  changed_when: false
+  become: true
+  become_user: "{{ nemoclaw_user }}"

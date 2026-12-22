@@ -4,9 +4,12 @@ if [ "$EUID" -ne 0 ]; then
     return
 fi
 
-NEMOCLAW_UID=$(id -u {{ nemoclaw_user }})
-export XDG_RUNTIME_DIR="/run/user/$NEMOCLAW_UID"
-export DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+NEMOCLAW_DEPLOYMENT_DIR="{{ nemoclaw_deployment_dir }}"
+NEMOCLAW_DEPLOYMENT_FILE="deployment.yaml"
+
+nemoclaw_run() {
+	runuser -u {{ nemoclaw_user }} -- bash -c 'cd "$1" && shift && exec nemoclaw "$@"' _ "$NEMOCLAW_DEPLOYMENT_DIR" "$@"
+}
 
 while true; do
 	echo ""
@@ -14,28 +17,32 @@ while true; do
 	read -rp "Do you want to run the nemoclaw onboard wizard? [y/n]: " answer
 
 	if [[ "$answer" =~ ^[Yy]$ ]]; then
-		echo "[***] Running onboarding as {{ nemoclaw_user }} user."
-		if [ ! -S "${XDG_RUNTIME_DIR}/bus" ]; then
-			echo "[***] systemd user bus not ready at ${XDG_RUNTIME_DIR}/bus."
-			echo "[***] Try again in a few seconds, or run: systemctl start user@${NEMOCLAW_UID}.service"
+		echo "[***] Running onboarding as {{ nemoclaw_user }} user in ${NEMOCLAW_DEPLOYMENT_DIR}."
+		onboard_rc=0
+		if [ -f "${NEMOCLAW_DEPLOYMENT_DIR}/${NEMOCLAW_DEPLOYMENT_FILE}" ]; then
+			echo "[***] Found ${NEMOCLAW_DEPLOYMENT_FILE} from a previous run."
+		else
+			nemoclaw_run onboard --output "$NEMOCLAW_DEPLOYMENT_FILE"
+			onboard_rc=$?
+		fi
+
+		if [ "$onboard_rc" -ne 0 ] || [ ! -f "${NEMOCLAW_DEPLOYMENT_DIR}/${NEMOCLAW_DEPLOYMENT_FILE}" ]; then
+			echo "[***] Onboarding did not finish (exit status $onboard_rc). Try Onboarding again by logging in."
 			break
 		fi
-		runuser -u {{ nemoclaw_user }} -- env XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS" nemoclaw onboard
-		onboard_rc=$?
 
-		if [ "$onboard_rc" -eq 0 ]; then
-			if [ ! -x /usr/local/bin/openshell ] && [ -x {{ nemoclaw_home }}/.local/bin/openshell ]; then
-				echo "[***] Installing openshell on PATH at /usr/local/bin/openshell"
-				cp {{ nemoclaw_home }}/.local/bin/openshell /usr/local/bin/openshell
-				chmod 0755 /usr/local/bin/openshell
-			fi
+		echo "[***] Applying ${NEMOCLAW_DEPLOYMENT_FILE}. This pulls images, starts the sandbox and asks for the provider API key."
+		nemoclaw_run apply "$NEMOCLAW_DEPLOYMENT_FILE"
+		apply_rc=$?
+
+		if [ "$apply_rc" -eq 0 ]; then
 			echo "[***] Initial onboarding complete. Removing {{ nemoclaw_onboarding_script }}."
 
 			if [ -f '{{ nemoclaw_onboarding_script }}' ]; then
 				rm {{ nemoclaw_onboarding_script }}
 			fi
 		else
-			echo "[***] Onboarding exited with status $onboard_rc. Try Onboarding again by logging in."
+			echo "[***] Apply did not finish (exit status $apply_rc). ${NEMOCLAW_DEPLOYMENT_FILE} is saved; log in again to retry apply."
 		fi
 		break
 	elif [[ "$answer" =~ ^[Nn]$ ]]; then

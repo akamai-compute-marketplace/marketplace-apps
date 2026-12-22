@@ -2,7 +2,8 @@
 # nemoclaw
 nemoclaw_user: nemoclaw
 nemoclaw_home: /home/nemoclaw
-nemoclaw_src_dir: "{{ nemoclaw_home }}/nemoclaw-src"
+nemoclaw_deployment_dir: "{{ nemoclaw_home }}/deployment"
 nemoclaw_onboarding_script: /etc/profile.d/nemoclaw_onboarding.sh
-nemoclaw_repo: https://github.com/NVIDIA/NemoClaw.git
-nodejs_version: 22.x
+nemoclaw_install_root: /opt/nemoclaw
+nemoclaw_releases_api: https://api.github.com/repos/NVIDIA/NemoClaw/releases
+nemoclaw_releases_download: https://github.com/NVIDIA/NemoClaw/releases/download
